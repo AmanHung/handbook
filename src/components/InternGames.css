@@ -1,0 +1,61 @@
+.ig{color:#19384d;font:15px/1.55 "Microsoft JhengHei",sans-serif}
+.ig *{box-sizing:border-box}
+.ig h2,.ig h3,.ig p{margin:0}
+.ig h2{font-size:24px;font-weight:800}
+.ig h3{margin:13px 0 3px;font-size:19px;font-weight:800}
+.ig p{font-size:14px;color:#576f80}
+.ig button,.ig a,.intern-passport .ig-link{font:600 14px/1.4 "Microsoft JhengHei",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#16647b;background:white;border:1px solid #cadde5;border-radius:9px;padding:9px 13px}
+.intern-passport .ig-link{font-size:12px;padding:5px 9px;margin:6px 0 3px 18px;background:#e3f5f1;color:#136e60}
+.ig button:hover,.ig a:hover{filter:brightness(.95);border-color:#318498}
+.ig button:disabled{opacity:.5;cursor:default}
+.ig .ig-main{background:#176780;color:white;border-color:#176780}
+.ig-row,.ig-top,.ig-modal header,.ig-band,.ig-actions,.ig-filter{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ig-top{flex-wrap:wrap;scroll-margin-top:85px}
+.ig-band{margin:18px 0;background:linear-gradient(109deg,#113e59,#14677a 65%,#157967);color:white;border-radius:17px;padding:18px 28px;gap:6%}
+.ig-band span{color:#d4f5f4;font-size:14px}
+.ig-band b{display:block;font:700 28px/1.3 system-ui}
+.ig-band small{font:500 15px "Microsoft JhengHei"}
+.ig-track{flex:1;border-radius:8px;background:#ffffff36;overflow:hidden}
+.ig-track i{display:block;height:9px;background:#85ead1;border-radius:8px}
+.ig-filter{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:18px 0}
+.ig-filter button{border:none;border-radius:22px;background:transparent;padding:8px 15px;color:#51697a}
+.ig-filter [aria-pressed=true],.ig-filter button:hover{background:#dbeef4;color:#0e5771}
+.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ig article{padding:19px 21px;background:white;border:1px solid #dce7ee;border-radius:17px;box-shadow:0 3px 9px #15385106;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.ig-icon{border-radius:13px;width:44px;height:44px;display:grid;place-items:center;background:#e3effa;color:#2466a5}
+.ig-bp .ig-icon,.ig-child .ig-icon{color:#bc465f;background:#ffebec}
+.ig-xy .ig-icon,.ig-wolf .ig-icon{color:#6551a4;background:#ede9fa}
+.ig-ab .ig-icon{color:#16735c;background:#ddf5ed}
+.ig [data-state]{background:#f0f4f7;color:#506579;padding:4px 10px;border-radius:18px;font-size:13px;font-weight:bold}
+.ig [data-state=已通過]{background:#def6ec;color:#146c54}
+.ig [data-state=待覆核],.ig [data-state=已開啟]{background:#e1effd;color:#265d98}
+.ig [data-state=待加強],.ig [data-state=請重送]{background:#fff0d9;color:#995400}
+.ig article>p{flex:1}
+.ig-score{margin:16px 0 13px;border-top:1px solid #e5edf2;padding-top:12px;font-size:14px;min-height:43px}
+.ig-score b{font-size:19px}
+.ig-score button,.ig .ig-text{font-size:13px;padding:3px;border:none}
+.ig-actions>*{flex:1}
+.ig .ig-foot{margin:16px 0}
+.ig-modal{width:min(460px,94vw);max-height:88dvh;overflow:auto;position:fixed;inset:0;margin:auto;border:none;border-radius:20px;padding:24px;color:#17394d;background:white;box-shadow:0 20px 80px #082e4744}
+.ig-modal::backdrop{background:#102d42a3}
+.ig-modal header{font-size:20px}
+.ig-modal header button{border:0;padding:6px}
+.ig-modal label{display:block;margin:14px 0;font-weight:600}
+.ig-modal input:not([type=checkbox]),.ig-modal textarea,.ig-modal select{display:block;border:1px solid #b6cbd6;background:white;border-radius:8px;width:100%;padding:10px;margin-top:6px;font-size:15px;font-weight:400}
+.ig-modal p,.ig-record{margin:12px 0}
+.ig-record{border-top:1px solid #d3e3eb;padding:14px 0 0}
+.ig-result,.ig [role=status]{padding:13px;background:#e4f6ef;color:#136452;margin:12px 0;border-radius:10px}
+.ig [role=alert]{color:#aa3826}
+.ig-modal>.ig-main,.ig-modal form>.ig-main{width:100%}
+@media(min-width:661px){
+.ig .ig-his:last-child{grid-column:1/-1;display:grid;grid-template-columns:54px 1fr auto auto;align-items:center;column-gap:16px}
+.ig .ig-his:last-child>.ig-row:first-child{display:contents}
+.ig .ig-his:last-child .ig-icon{grid-row:1/3;grid-column:1}
+.ig .ig-his:last-child [data-state]{grid-column:3;grid-row:1;justify-self:end}
+.ig .ig-his:last-child h3{grid-column:2;grid-row:1;margin:0}
+.ig .ig-his:last-child p{grid-column:2;grid-row:2}
+.ig .ig-his:last-child .ig-score{grid-column:3;grid-row:2;margin:0;border:none;padding:0;min-height:0;justify-self:end}
+.ig .ig-his:last-child .ig-actions{grid-column:4;grid-row:1/3;min-width:140px}
+}
+@media(max-width:950px){.ig-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.ig-grid{grid-template-columns:1fr}.ig-track{display:none}.ig-band{padding:14px 18px;gap:5px}.ig-band b{font-size:22px}.ig-filter button{padding:7px 10px}.ig-filter{gap:2px}.ig-modal{padding:18px}.ig-top h2{font-size:21px}.ig-band small{font-size:13px}.intern-passport .ip-tabs{flex-wrap:wrap}}

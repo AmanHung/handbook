@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, GraduationCap, ArrowRight, CheckCircle2, Circle, Clock, ShieldCheck, ClipboardCheck, MessageSquare, ChevronDown, X, Save, Loader2, ExternalLink, AlertCircle, History, CalendarDays } from 'lucide-react';
+import InternGames, { GameProvider } from './InternGames';
+import { Gamepad2, BookOpen, GraduationCap, ArrowRight, CheckCircle2, Circle, Clock, ShieldCheck, ClipboardCheck, MessageSquare, ChevronDown, X, Save, Loader2, ExternalLink, AlertCircle, History, CalendarDays } from 'lucide-react';
 import {
   INTERN_PLAN_TITLE, INTERN_DOMAINS, INTERN_ALL_ITEMS,
   INTERN_OSCE_STATIONS, SAFETY_ITEMS, PPE_ITEMS, DELIVERABLES, FEEDBACK_FORMS,
@@ -18,7 +19,7 @@ const EMPTY_PREVIEW_MATERIALS = { sops: [], videos: [], links: {}, internReadsBy
 
 const TABS = [
   ['overview', '實習總覽', GraduationCap], ['training', '學習紀錄', BookOpen],
-  ['assessment', '學習評估', ClipboardCheck], ['safety', '安全訓練', ShieldCheck],
+  ['games','互動學習',Gamepad2], ['assessment', '學習評估', ClipboardCheck], ['safety', '安全訓練', ShieldCheck],
   ['outcome', '成果與結訓', CheckCircle2], ['feedback', '回饋與關懷', MessageSquare],
 ];
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -131,6 +132,7 @@ function EntryEditor({ editor, isTeacher, latest, busy, onSave, onClose }) {
 }
 
 export default function InternPassport({ student, entries = [], isTeacher = false, isSelf = false, onSave, loading = false, error = '', preview = false, currentUserName = '指導藥師', initialTab = 'overview', initialAssessment = 'osce', initialDopsForm, initialAssessmentRecord, hidePreviewNotice = false, materialPreview }) {
+  const [gameItem,setGameItem]=useState('');
   const [tab, setTab] = useState(initialTab);
   const [assessment, setAssessment] = useState(initialAssessment);
   const [dopsTarget, setDopsTarget] = useState(initialDopsForm);
@@ -160,14 +162,15 @@ export default function InternPassport({ student, entries = [], isTeacher = fals
     try { const saved = await onSave(entry); setNotice(preview ? '預覽紀錄已更新，重新整理後恢復示範資料。' : '紀錄已儲存，歷次版本已保留。'); return saved; }
     finally { setBusy(false); }
   };
-  return <InternResourcesProvider student={student} canConfirm={isSelf} previewFixture={preview ? materialPreview || EMPTY_PREVIEW_MATERIALS : undefined}><div className="intern-passport">
+  return <GameProvider student={student} preview={preview} isSelf={isSelf} isTeacher={isTeacher} navigate={id=>{setGameItem(id);setTab('games');requestAnimationFrame(()=>document.querySelector('.ig-top')?.scrollIntoView({block:'start'}));}}><InternResourcesProvider student={student} canConfirm={isSelf} previewFixture={preview ? materialPreview || EMPTY_PREVIEW_MATERIALS : undefined}><div className="intern-passport">
     <header className="ip-heading"><div className="ip-heading-title"><div className="ip-brand-icon"><GraduationCap size={27} /></div><div><p className="ip-eyebrow">豐原醫院・藥劑科教學</p><h1>實習生學習護照</h1><p className="ip-subtitle">每一次練習，都留下成長的紀錄。</p></div></div><div className="ip-heading-right"><a className="ip-version ip-plan-link" href={`${import.meta.env.BASE_URL}training-plans/intern-training-plan-11409.pdf`} target="_blank" rel="noopener noreferrer" aria-label="開啟實習生訓練計畫書（PDF，另開視窗）">實習生訓練計畫<ExternalLink size={13} aria-hidden="true" /></a></div></header>
     {preview && !hidePreviewNotice && <div className="ip-preview-note">設計預覽・使用虛構示範資料。可切換教師與實習生試填，紀錄僅保留在本次畫面。</div>}
     <section className="ip-student-strip"><div><span className="ip-avatar">{student?.displayName?.slice(-2) || '實習'}</span><div><strong>{student?.displayName || '請選擇實習生'}</strong><p>{student?.school || '學校尚未設定'}{student?.internshipCohort ? `・${student.internshipCohort}` : ''}</p></div></div><div className="ip-student-dates"><CalendarDays size={16} /><span>{student?.arrivalDate || '開始日期未設定'} ～ {student?.internshipEndDate || '結束日期未設定'}</span></div><span className="ip-role-label">{isTeacher ? '教師檢視' : '我的實習護照'}</span></section>
-    <nav aria-label="實習生護照功能" className="ip-tabs">{TABS.map(tabInfo => { const [id, label, Icon] = tabInfo; return <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); setNotice(''); }} className={tab === id ? 'ip-tab-active' : ''}><Icon size={17} />{label}</button>; })}</nav>
+    <nav aria-label="實習生護照功能" className="ip-tabs">{TABS.map(tabInfo => { const [id, label, Icon] = tabInfo; return <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setGameItem('');setTab(id); setNotice(''); }} className={tab === id ? 'ip-tab-active' : ''}><Icon size={17} />{label}</button>; })}</nav>
     {notice && <p role="status" className="ip-success"><CheckCircle2 size={17} />{notice}</p>}
     {error && <p role="alert" className="ip-error"><AlertCircle size={17} />{error}</p>}
     {loading ? <div className="ip-empty"><Loader2 className="animate-spin" />正在讀取實習護照…</div> : !student ? <div className="ip-empty">目前尚無實習生。請由管理員在人員管理中指定「實習生」身分。</div> : error ? <div className="ip-empty">資料未成功載入，請重新整理。為避免誤判，暫停顯示進度及填寫。</div> : <>
+      {tab === 'games' && <InternGames key={student.id+gameItem} target={gameItem}/>}
       {tab === 'overview' && <>
         <div className="ip-overview-grid"><section className="ip-hero"><p className="ip-eyebrow">我的實習旅程</p><h2>{progress.percent === 100 ? '輪訓已完成，接著檢視結訓準備' : '從臨床現場，累積藥事專業'}</h2><p>依訓練計畫安排輪訓，由指導藥師確認每一項學習成果。</p><div className="ip-hero-progress"><strong>{progress.percent}<small>％</small></strong><span>附件 1 訓練進度<br />已通過 {progress.complete}／{progress.total} 項</span></div><div className="ip-progress-track"><span style={{ width: `${progress.percent}%` }} /></div><button className="ip-hero-link" onClick={() => setTab('training')}>查看我的學習紀錄<ArrowRight size={16} /></button></section>
           <div className="ip-stat-stack"><section className="ip-card ip-stat"><div className="ip-stat-icon"><ClipboardCheck size={21} /></div><div><p>OSCE 四站評估</p><strong>{osceCount}<small>／4 站通過</small></strong></div></section><section className="ip-card ip-stat"><div className="ip-stat-icon ip-mint"><ShieldCheck size={21} /></div><div><p>安全防護訓練</p><strong>{SAFETY_ITEMS.filter(item => getSafetyRecord(latest, item.id)?.payload.status === 'pass').length}<small>／5 項完成</small></strong></div></section><section className="ip-card ip-stat"><div className="ip-stat-icon ip-sand"><Clock size={21} /></div><div><p>待加強項目</p><strong>{reinforce.length}<small>項待重新確認</small></strong></div></section></div>
@@ -188,5 +191,5 @@ export default function InternPassport({ student, entries = [], isTeacher = fals
     </>}
     <footer className="ip-page-footer"><BookOpen size={14} /><span>{INTERN_PLAN_TITLE}・附件編號依實際表單標題對應</span></footer>
     {editor && (editor.kind === 'training' ? <InternTrainingEvaluation key={`${student?.id}:${editor.targetId}`} item={editor} busy={busy} onSave={save} onClose={() => setEditor(null)} /> : <EntryEditor key={`${student?.id}:${editor.kind}:${editor.targetId}`} editor={editor} isTeacher={isTeacher} latest={latest} busy={busy} onSave={save} onClose={() => setEditor(null)} />)}
-  </div></InternResourcesProvider>;
+  </div></InternResourcesProvider></GameProvider>;
 }

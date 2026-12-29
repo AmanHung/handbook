@@ -109,6 +109,50 @@ service cloud.firestore {
     // 將此 match 區塊合併至現行 /databases/{database}/documents 內。
     // 這是新增實習護照的規則片段，不可直接當成完整規則發布。
     // 沿用現行外層 isGoogleUser()、isAdmin() 及 users.role 的管理員保護。
+    function gameStaff() {
+      return isGoogleUser() && (isAdmin() || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher');
+    }
+    function gameStudent(uid) {
+      let p = get(/databases/$(database)/documents/users/$(uid)).data;
+      return p.role == 'intern' || (p.role == 'student' && p.get('trainingType','pgy') == 'intern');
+    }
+    match /internGames/{gameId} {
+      allow read: if gameStaff() || (isGoogleUser() && gameStudent(request.auth.uid));
+      function validGame(g) {
+        return g.keys().hasOnly(['id','title','url','topic','items','active','pass'])
+          && g.id == gameId && gameId.matches('[A-Za-z0-9_-]{1,64}')
+          && g.title is string && g.title.size() > 0 && g.title.size() <= 48
+          && g.topic is string && g.topic.size() <= 48 && g.active is bool
+          && g.url.matches('https://claude[.]ai/artifact/[a-zA-Z0-9_-]{8,100}')
+          && g.items is list && g.items.size() > 0 && g.items.size() <= 80
+          && (g.pass == null || (g.pass is int && g.pass >= 0 && g.pass <= 100));
+      }
+      allow create, update: if gameStaff() && validGame(request.resource.data);
+    }
+    match /intern_passports/{uid}/gameAttempts/{rid} {
+      function owner() { return isGoogleUser() && request.auth.uid == uid && gameStudent(uid); }
+      function validTarget(d) {
+        let path = /databases/$(database)/documents/internGames/$(d.game);
+        return exists(path) ? get(path).data.active && get(path).data.pass == d.pass
+          : (d.game in ['bp','lipid','xy','wolf','child','ab'] && d.pass == 80) || (d.game == 'his' && d.pass == null);
+      }
+      function submission(d) {
+        return d.keys().hasOnly(['game','state','score','pass','source','createdAt'])
+          && d.createdAt == request.time && d.game.matches('[A-Za-z0-9_-]{1,64}') && validTarget(d)
+          && ((rid == 'open_' + d.game && d.state == 'opened' && d.score == null && d.source == 'link')
+            || (rid.matches('[a-f0-9]{64}') && d.state == 'pending' && d.pass is int
+              && d.score is int && d.score >= 0 && d.score <= 100
+              && d.source in ['BP1','XY1','report','manual']));
+      }
+      allow read: if owner() || gameStaff();
+      allow create: if owner() && submission(request.resource.data);
+      allow update: if (owner() && resource.data.state == 'opened' && submission(request.resource.data))
+        || (gameStaff() && request.auth.uid != uid && resource.data.state == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','reviewer','reviewedAt'])
+          && request.resource.data.state in ['approved','returned']
+          && request.resource.data.reviewer == request.auth.uid && request.resource.data.reviewedAt == request.time);
+    }
+
     match /intern_passports/{studentUid}/entries/{entryId} {
       function internStaff() {
         return isGoogleUser() && (isAdmin()

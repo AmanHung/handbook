@@ -11,6 +11,10 @@ const result = await build({
     contents: `import React from 'react'; import { createRoot } from 'react-dom/client'; import Preview from './src/components/InternPassportPreview.jsx'; createRoot(document.getElementById('root')).render(React.createElement(Preview));`,
     resolveDir: projectRoot, sourcefile: 'intern-preview-entry.jsx', loader: 'jsx',
   },
+  plugins: [{ name: 'offline-demo', setup(builder) {
+    builder.onResolve({filter:/^\.\.\/firebase$/},()=>({path:'demo',namespace:'offline'}));
+    builder.onLoad({filter:/.*/,namespace:'offline'},()=>({contents:'export const db=null, auth={currentUser:null};'}));
+  }}],
   bundle: true, write: false, outfile: 'intern-passport-preview.js', format: 'iife',
   jsx: 'automatic', minify: true, target: 'es2020', define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.DEV': 'true', 'import.meta.env.BASE_URL': '"/handbook/"' },
 });

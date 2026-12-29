@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { GameLinks } from './InternGames';
 import InternTrainingResources from './InternTrainingResources';
 import { INTERN_ALL_ITEMS, getInternTrainingGroups } from '../data/internPassport';
 import { validateInternEntry } from '../utils/internPassportValidation';
@@ -37,7 +38,7 @@ export default function InternTrainingRecords({ latest, isTeacher, canWrite, cur
   };
   const renderItem = item => {
     const record = latest[`training:${item.id}`];
-    return <LearningRecordRow key={item.id} title={item.title} teacher={record?.actorName} date={record?.payload.date} note={record?.payload.note} status={record?.payload.status} isTeacher={isTeacher} disabled={!canWrite} onEvaluate={() => onEvaluate(item)}><InternTrainingResources itemId={item.id} /></LearningRecordRow>;
+    return <LearningRecordRow key={item.id} title={item.title} teacher={record?.actorName} date={record?.payload.date} note={record?.payload.note} status={record?.payload.status} isTeacher={isTeacher} disabled={!canWrite} onEvaluate={() => onEvaluate(item)}><InternTrainingResources itemId={item.id} /><GameLinks itemId={item.id}/></LearningRecordRow>;
   };
   return <section className="ip-pgy-records learning-records" aria-label="學習紀錄">
     <LearningRecordsToolbar showAll={showAll} pendingCount={pendingCount} totalCount={INTERN_ALL_ITEMS.length} onToggle={toggleView} />

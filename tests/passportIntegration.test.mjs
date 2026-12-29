@@ -11,6 +11,24 @@ import { subscribeInternWorkspace } from '../src/services/internWorkspace.js';
 import { dopsFields, projectDopsRecords } from '../src/utils/dopsWorkflow.js';
 
 let env;
+test('game submission is private, immutable and only staff may review',async()=>{
+  const db=context('intern1').firestore(), staff=context('teacher1').firestore();
+  const ref='intern_passports/intern1/gameAttempts/'+'c'.repeat(64);
+  const record={game:'bp',state:'pending',source:'BP1',score:90,pass:80,createdAt:serverTimestamp()};
+  const decision={state:'approved',reviewer:'teacher1',reviewedAt:serverTimestamp()};
+  await assertFails(setDoc(doc(db,ref),{...record,state:'approved'}));
+  await assertFails(setDoc(doc(db,ref),{...record,pass:10}));
+  await assertSucceeds(setDoc(doc(db,ref),record));
+  await assertFails(setDoc(doc(db,ref),record));
+  await assertFails(getDoc(doc(context('intern2').firestore(),ref)));
+  await assertFails(updateDoc(doc(db,ref),decision));
+  await assertFails(updateDoc(doc(staff,ref),{...decision,score:100}));
+  await assertSucceeds(updateDoc(doc(staff,ref),decision));
+  const game={id:'bp',title:'test',url:'https://claude.ai/artifact/abcdefgh',active:false,pass:80,items:['intern_opd_04'],topic:'test'};
+  await assertFails(setDoc(doc(db,'internGames/bp'),game));
+  await assertSucceeds(setDoc(doc(staff,'internGames/bp'),game));
+  await assertFails(setDoc(doc(db,ref.replace(/c{64}$/,'d'.repeat(64))),record));
+});
 const email = uid => `${uid}@example.test`;
 const context = uid => env.authenticatedContext(uid, { email: email(uid), firebase: { sign_in_provider: 'google.com' } });
 const user = uid => ({ uid, email: email(uid), displayName: `測試帳號 ${uid}` });
