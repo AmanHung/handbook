@@ -17,7 +17,7 @@ export default function AiMicroCourse() {
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold"><span className="rounded-full bg-indigo-100 text-indigo-800 px-3 py-1">第 01 堂</span><span className="text-slate-500">2026/12/31 · 已授課</span></div>
       <div><h3 className="text-xl md:text-2xl font-black text-slate-800">AI 到底是什麼？</h3><p className="text-slate-600 mt-2 leading-relaxed">從生成式 AI（GenAI）到 AI 助手（AI Assistant）與 AI Agent，認識三種角色的差異與藥事應用。</p></div>
       <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3"><FileText className="w-9 h-9 text-indigo-600 shrink-0" /><div><h4 className="font-bold text-slate-800">授課簡報最終版</h4><p className="text-sm text-slate-500">PDF · 24 頁</p></div></div>
+        <div className="flex items-center gap-3"><FileText className="w-9 h-9 text-indigo-600 shrink-0" /><div><h4 className="font-bold text-slate-800">授課簡報</h4><p className="text-sm text-slate-500">PDF · 24 頁</p></div></div>
         <div className="flex flex-wrap gap-2"><a className="inline-flex items-center gap-2 font-bold text-sm rounded-lg bg-indigo-600 text-white px-4 py-3 hover:bg-indigo-700" href={`${base}slides.pdf`} target="_blank" rel="noopener noreferrer"><BookOpen className="w-4 h-4" /> 閱讀簡報</a><a className="inline-flex items-center gap-2 font-bold text-sm rounded-lg bg-white text-indigo-700 border border-indigo-200 px-4 py-3 hover:bg-indigo-50" href={`${base}slides.pdf`} download="藥劑科AI微課程_01.pdf"><Download className="w-4 h-4" /> 下載 PDF</a></div>
       </div>
       <div><h4 className="flex items-center gap-2 font-bold text-slate-800 mb-3"><PlayCircle className="w-5 h-5 text-indigo-600" /> 課程影片</h4>

@@ -22,14 +22,13 @@ import {
   Radio
 } from 'lucide-react'
 import QuickLookup from './components/QuickLookup'
-import VideoGallery from './components/VideoGallery'
-import AiMicroCourse from './components/AiMicroCourse'
+import TeachingResources from './components/TeachingResources'
 import ShiftNavigator from './components/ShiftNavigator'
 import LearningPassportSection from './components/LearningPassportSection'
 import AdminPage from './components/AdminPage'
 import { getEditorAuditFields } from './utils/editorIdentity'
 import { getLearnerTrack, getLearnerLabel } from './utils/learnerIdentity'
-import { getSiteNavigation } from './data/siteNavigation'
+import { getSiteNavigation, getInitialSiteSection, getTeachingResourceCategory } from './data/siteNavigation'
 import { createSessionBoundary } from './utils/sessionBoundary'
 import './App.css'
 
@@ -43,7 +42,8 @@ function App() {
   const [user, setUser] = useState(null)
   const [userProfile, setUserProfile] = useState(null)
   const [userRole, setUserRole] = useState('student')
-  const [activeTab, setActiveTab] = useState(['lookup', 'video', 'ai', 'shift', 'passport', 'admin'].includes(initialSection) ? initialSection : 'lookup')
+  const [activeTab, setActiveTab] = useState(getInitialSiteSection(initialSection))
+  const [resourceCategory, setResourceCategory] = useState(getTeachingResourceCategory(initialSection))
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [profileError, setProfileError] = useState('')
@@ -82,7 +82,8 @@ function App() {
     });
     
     setUserRole('guest');
-    setActiveTab(section === 'ai' ? 'ai' : 'lookup');
+    setResourceCategory(getTeachingResourceCategory(section));
+    setActiveTab(getInitialSiteSection(section) === 'video' ? 'video' : 'lookup');
   }
 
   const handleLogout = async () => {
@@ -272,13 +273,13 @@ function App() {
             </button>
             
             <button
-              onClick={() => handleGuestLogin(initialSection === 'ai' ? 'ai' : 'lookup')}
+              onClick={() => handleGuestLogin(initialSection)}
               className="w-full flex items-center justify-center gap-3 bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 text-indigo-700 font-medium py-3 px-4 rounded-xl transition-all shadow-sm hover:shadow-md"
             >
               <Users className="w-5 h-5 text-indigo-600" />
               訪客體驗登入 (僅供瀏覽)
             </button>
-            <button type="button" onClick={() => handleGuestLogin('ai')} className="w-full py-2 text-sm font-bold text-indigo-700 hover:underline">直接觀看 AI 微課程</button>
+            <button type="button" onClick={() => handleGuestLogin(initialSection === 'ai' ? 'ai' : 'video')} className="w-full py-2 text-sm font-bold text-indigo-700 hover:underline">直接觀看教學資源</button>
           </div>
         </div>
         <p className="mt-8 text-sm text-gray-400">
@@ -487,8 +488,7 @@ function App() {
       {profileError && <p role="alert" className="max-w-7xl mx-auto p-4 text-red-700 bg-red-50">{profileError}</p>}
       <main className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-0 sm:py-8">
         {activeTab === 'lookup' && <QuickLookup canEdit={userRole !== 'guest'} />}
-        {activeTab === 'video' && <VideoGallery />}
-        {activeTab === 'ai' && <AiMicroCourse />}
+        {activeTab === 'video' && <TeachingResources category={resourceCategory} onCategoryChange={setResourceCategory} />}
         {activeTab === 'shift' && <ShiftNavigator canEdit={userRole !== 'guest'} />}
         
         {/* ★ [修改] 路由層保護：防止一般成員與訪客渲染學習護照元件 */}
